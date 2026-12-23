@@ -45,7 +45,7 @@ There is no both clean and nice to use way to make a container in C. The nice to
 
 [editable.c](editable.c) Is a valid .c file with implementations for int (can be changed easly), so a linter can parse it and human can read and edit it.
 
-There are some special comments, that have for of `/*! ... */`
+There are some special comments, that have form of `/*! ... */`
 | Comment | What it does | Example |
 | ------- | ------------ | ------- |
 | `/*!REMOVE*/` | Removes everything after it| `*!REMOVE*/;\n` -> ` \n`
