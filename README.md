@@ -1,46 +1,55 @@
-# Canary Stack
-Simple stack implementation with canary protection
+# Anytype stack 
 
-## Try creaking me XD
+Not so simple stack implementation. Allows multiple stacks of different types at the same moment. <br>
+Can be used as a vector too.
 
 ## Compilation
 
-
-You can compile it with 
-> gcc stack_canary.c mylib.c -o main
+You can preprocess it with 
+```bash
+python3 editor.py -i editable.c -o stack_single.h
+```
 
 ## Usage
 
-Type of items in stack is defined as "stack_t" in 'stack_canary.h' and can be changed before compile
+`STACK_DECLARE` should be placed in the header, as it contains type and prototypes. <br>
+`STACK_IMPL` should be placed once in some .c file, as it contains function implementations. <br>
+Here is an example:
+```C
+STACK_DECLARE(int, st_ints);
+STACK_IMPL(int, st_ints);
 
-All stack relatated methods are taking int* as status and sets bits for different problems
+int main(void){
 
-ST_OK               = 0    ~ everything is fine <br>
-ST_left_cn_damaged  = 1<<0 ~ stack underflew <br>
-ST_right_cn_damaged = 1<<1 ~ stack overflew <br>
-ST_invalid_cur_size = 1<<2 ~ stack top is invalid <br>
-ST_invalid_max_size = 1<<3 ~ stack capacity is invalid <br>
-ST_invalid_mem_ptr  = 1<<4 ~ start of stack is invalid pointer <br>
-ST_NULL_mem_ptr     = 1<<5 ~ start of stack is NULL <br>
-ST_calloc_fail      = 1<<6 ~ calloc fialed <br>
-ST_invalid_stack    = 1<<7 ~ not stack* was passed <br> 
-ST_empty_pop        = 1<<8 ~ tried popping an empty stack <br>
+    int data[] = {1,2,3,4,5,6,7,8,9,0,10,11,4,5,6,7,2,4,7,0,3,6,9,4,8};
+    size_t elems = sizeof(data) / sizeof(int);
 
-stack_create take a pointer to an uninitialized struct Stack
-stack capacity is locked to a power of 2 
+    st_ints stack = st_ints_create();
 
-if status ptr is invalid programm aborts as it has no way to persue
-functions that are denoted with '_' are private
+    for(size_t i = 0; i < elems; i++){
+        st_ints_push(stack, data[i]);
+    }
 
-## Security
+    for(size_t i = 0; i < elems; i++){
+        assert(st_ints_pop(stack) == data[elems-1-i]);
+    }
 
-Every method has multiple checks if the stack is valid including 
-checking whether 2 canaries are 'alive' 
+    st_ints_destroy(stack);
+    fprintf(stdout, "Test passed!\n");
+}
+```
 
+## Editing
 
+There is no both clean and nice to use way to make a container in C. The nice to use one was chosen, so the source file is just to giant defines. It is not editable or readable in any way, so [editable.c](editable.c) is created.
 
+[editable.c](editable.c) Is a valid .c file with implementations for int (can be changed easly), so a linter can parse it and human can read and edit it.
 
-// TODO 
-// binary with separators
-// lower and upper case letters (error string)
-// strerr 
+There are some special comments, that have for of `/*! ... */`
+| Comment | What it does | Example |
+| ------- | ------------ | ------- |
+| `/*!REMOVE*/` | Removes everything after it| `*!REMOVE*/;\n` -> ` \n`
+| `/*!ADD*//*TEXT*/` | Unwraps `TEXT` from comments| `/*!ADD*//*#define STACK_IMPL(TYPE, NAME)*/` -> `#define STACK_IMPL(TYPE, NAME)` |
+| `/*!START*/` | Skip this line and add `\` at the end of lines until END | |
+| `/*!END*/` | Skip this line and stops `\` | |
+| `/*!REMOVENEXT*/` | Skips this and the next line | |
